@@ -10,9 +10,12 @@ import cv2
 import numpy as np 
 import io
 from data_base import engine, SessionLocal
-from db_models import ProcessedImage,Base
+from db_models import Base
+from repositories.processed_image_repository import ProcessedImageRepository
 from PIL import Image, UnidentifiedImageError
 
+
+repository = ProcessedImageRepository(SessionLocal)
 
 Base.metadata.create_all(bind=engine)
 
@@ -39,19 +42,10 @@ class Processing_type(str, Enum):
     edges="Edges"
     face_detection="Face Detection"
 
-MAX_FILENAME_LENGTH = 255
+
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB
 MAX_IMAGE_PIXELS = 16_000_000        # 16 megapixels, about 4000 x 4000
-def log_processed_image(filename: str | None, processing_type: str) -> None:
-    db = SessionLocal()
-    try:
-        db.add(ProcessedImage(
-            filename=(filename or "unknown")[:MAX_FILENAME_LENGTH],
-            processing_type=processing_type,
-        ))
-        db.commit()
-    finally:
-        db.close()
+
 
 @app.get("/")
 def read_root():
@@ -119,7 +113,7 @@ async def process_image(request: Request, file: UploadFile, processing_type: Pro
     
     success, encoded_image=cv2.imencode(".jpg", result)
 
-    log_processed_image(file.filename, processing_type.value)
+    repository.log(file.filename, processing_type.value)
     
     return StreamingResponse(io.BytesIO(encoded_image.tobytes()),media_type="image/jpeg")
     
