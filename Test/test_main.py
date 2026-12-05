@@ -6,8 +6,8 @@ import sys
 import os
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from main import app,limiter, MAX_UPLOAD_BYTES, MAX_IMAGE_PIXELS, RATE_LIMIT
-
+from main import app, limiter, RATE_LIMIT
+from services.image_service import MAX_UPLOAD_BYTES, MAX_IMAGE_PIXELS
 client = TestClient(app)
 
 @pytest.fixture(autouse=True)
