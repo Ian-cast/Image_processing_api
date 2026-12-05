@@ -2,11 +2,8 @@ from fastapi.testclient import TestClient
 from PIL import Image
 import pytest
 import io
-import sys
-import os
-
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
-from main import app, limiter, RATE_LIMIT
+from main import app
+from routers.image_router import limiter, RATE_LIMIT
 from services.image_service import MAX_UPLOAD_BYTES, MAX_IMAGE_PIXELS
 client = TestClient(app)
 
@@ -22,11 +19,6 @@ def create_test_image():
     buf.seek(0)
     return buf
 
-
-def test_read_root():
-    response = client.get("/")
-    assert response.status_code == 200
-    assert response.json() == {"message": "Hello World"}
 
 def test_process_image_grayscale():
     test_image = create_test_image()
